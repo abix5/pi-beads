@@ -69,7 +69,9 @@ export default function piBeadsLean(pi: any) {
 
   // ---- in-session "in progress" widget state (memory only, no disk, no polling) ----
   let uiRef: any = null; // ctx.ui captured at session_start; absent in subagents/workflows
-  let lastWipSnapshot = "";
+  // null = unknown to this UI yet: the next render always reaches setWidget,
+  // so an empty state still clears a widget left by an earlier session.
+  let lastWipSnapshot: string | null = null;
   type WipEntry = {
     repo: string;
     title: string;
@@ -480,7 +482,7 @@ export default function piBeadsLean(pi: any) {
     try {
       activeCwd = ctx?.cwd ?? process.cwd();
       uiRef = ctx?.ui ?? null;
-      lastWipSnapshot = "";
+      lastWipSnapshot = null;
       wip.clear();
       closedShown.clear();
       closedCount = 0;

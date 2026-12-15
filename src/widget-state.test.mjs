@@ -23,6 +23,10 @@ test("widget snapshots only update when visible state changes", () => {
   assert.equal(shouldUpdateWidget(changed, empty), true);
 });
 
+test("an unknown UI state always updates, even to empty", () => {
+  assert.equal(shouldUpdateWidget(null, widgetSnapshot(undefined)), true);
+});
+
 test("an age that moved on alone does not count as a change", () => {
   const at = (age) =>
     widgetSnapshot({

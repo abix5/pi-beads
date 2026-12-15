@@ -8,6 +8,7 @@ export function widgetSnapshot(state) {
   });
 }
 
+/** previous is null before this UI has accepted any state. */
 export function shouldUpdateWidget(previous, next) {
   return previous !== next;
 }
