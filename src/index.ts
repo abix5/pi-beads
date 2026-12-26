@@ -84,6 +84,7 @@ export default function piBeadsLean(pi: any) {
   let closedCount = 0; // whole session, header counter
   let readyCount: number | null = null; // null => the segment is omitted, never "0"
 
+  const pendingTools: any[] = [];
   let beadsReady = false; // umbrella .beads reachable
   let needPrime = true; // inject lean prime on next turn (reset at start + after compaction)
   let needSync = true; // umbrella aggregate may be stale -> resync before next read
@@ -204,6 +205,10 @@ export default function piBeadsLean(pi: any) {
     }
 
     beadsReady = (await bd(["info"], umbrella)).ok;
+    // Both session_start and /beads-init resolve the workspace.
+    if (beadsReady) {
+      for (const tool of pendingTools.splice(0)) pi.registerTool(tool);
+    }
     needSync = true;
     needPrime = true;
   }
@@ -476,7 +481,9 @@ export default function piBeadsLean(pi: any) {
 
   // ============ lifecycle ============
   // ship our beads skill with the plugin (no hand-placed file in ~/.pi/agent/skills)
-  pi.on("resources_discover", async () => ({ skillPaths: [SKILLS_DIR] }));
+  pi.on("resources_discover", () =>
+    beadsReady ? { skillPaths: [SKILLS_DIR] } : undefined,
+  );
 
   pi.on("session_start", async (_event: any, ctx: any) => {
     try {
@@ -534,7 +541,7 @@ export default function piBeadsLean(pi: any) {
   });
 
   // ============ tools (read) — always against the umbrella aggregate ============
-  pi.registerTool({
+  pendingTools.push({
     name: TOOL.ready,
     label: "Beads ready",
     description:
@@ -575,7 +582,7 @@ export default function piBeadsLean(pi: any) {
     },
   });
 
-  pi.registerTool({
+  pendingTools.push({
     name: TOOL.list,
     label: "Beads list",
     description:
@@ -621,7 +628,7 @@ export default function piBeadsLean(pi: any) {
     },
   });
 
-  pi.registerTool({
+  pendingTools.push({
     name: TOOL.show,
     label: "Beads show",
     description:
@@ -660,7 +667,7 @@ export default function piBeadsLean(pi: any) {
     },
   });
 
-  pi.registerTool({
+  pendingTools.push({
     name: TOOL.deps,
     label: "Beads dependencies",
     description:
@@ -729,7 +736,7 @@ export default function piBeadsLean(pi: any) {
   });
 
   // ============ tools (write) — routed to the owning repo, then aggregate refreshed ============
-  pi.registerTool({
+  pendingTools.push({
     name: TOOL.create,
     label: "Beads create",
     description:
@@ -796,7 +803,7 @@ export default function piBeadsLean(pi: any) {
     },
   });
 
-  pi.registerTool({
+  pendingTools.push({
     name: TOOL.update,
     label: "Beads update",
     description:
@@ -884,7 +891,7 @@ export default function piBeadsLean(pi: any) {
     },
   });
 
-  pi.registerTool({
+  pendingTools.push({
     name: TOOL.close,
     label: "Beads close",
     description:
@@ -946,7 +953,7 @@ export default function piBeadsLean(pi: any) {
     },
   });
 
-  pi.registerTool({
+  pendingTools.push({
     name: TOOL.dep,
     label: "Beads dependency",
     description:
@@ -984,7 +991,7 @@ export default function piBeadsLean(pi: any) {
     },
   });
 
-  pi.registerTool({
+  pendingTools.push({
     name: TOOL.undep,
     label: "Beads unlink dependency",
     description:
@@ -1022,7 +1029,7 @@ export default function piBeadsLean(pi: any) {
     },
   });
 
-  pi.registerTool({
+  pendingTools.push({
     name: TOOL.comment,
     label: "Beads comment",
     description: "Add a progress note/comment to an issue in its owning repo.",
@@ -1103,7 +1110,9 @@ export default function piBeadsLean(pi: any) {
       await resolveTopology();
       setStatusLine(ctx);
       ctx?.ui?.notify?.(
-        r.ok ? "beads initialized." : `bd init: ${r.err || r.out}`,
+        r.ok
+          ? "beads initialized. Run /reload to load the beads skill."
+          : `bd init: ${r.err || r.out}`,
         r.ok ? "info" : "error",
       );
     },

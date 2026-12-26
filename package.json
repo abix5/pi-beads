@@ -37,9 +37,6 @@
     "extensions": [
       "./src/index.ts"
     ],
-    "skills": [
-      "./skills"
-    ],
     "image": "https://raw.githubusercontent.com/abix5/pi-beads/main/docs/assets/widget.png"
   },
   "peerDependencies": {
