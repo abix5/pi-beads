@@ -13,9 +13,8 @@ the model a token.
 
 > [!TIP]
 > You need the `bd` binary on `PATH` and a `.beads/` directory in the project.
-> Without `.beads/` the extension stays quiet — `bd✗` in the status line, tools
-> answer with a refusal — so it is safe to install globally and forget about it
-> in projects that do not use beads.
+> If `bd info` fails, pi keeps the ten tool schemas and the bundled skill out of
+> the model's context. The slash commands, including `/beads-init`, still work.
 
 ## Why
 
@@ -110,13 +109,20 @@ progress and closed. Rendering happens in the UI process only, so it costs no to
 
 ## Install
 
+To load the extension only in projects that use beads, run this from each project root:
+
 ```bash
-pi install npm:@abix5/pi-beads
+pi install --local npm:@abix5/pi-beads
 ```
 
-Then restart pi or `/reload`. The bundled `beads` skill — how to read across
-repositories, where to create, how to link — ships inside the package and registers
-itself; there is nothing to copy by hand.
+This adds the package to `.pi/settings.json`. Restart pi and trust the project to
+load it. If you already installed it globally, run `pi remove npm:@abix5/pi-beads`
+once before the local installs. Otherwise the global copy still loads elsewhere.
+
+For a global install, omit `--local`. The tools and skill appear when pi finds a
+working beads database, including an umbrella workspace. In a new project,
+`/beads-init` makes the tools available immediately. Run `/reload` or restart pi
+to pick up the bundled `beads` skill too.
 
 ## Requirements
 
