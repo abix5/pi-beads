@@ -28,6 +28,7 @@
   "files": [
     "src/index.ts",
     "src/widget-lines.mjs",
+    "src/widget-state.mjs",
     "skills",
     "README.md",
     "LICENSE"
@@ -35,9 +36,6 @@
   "pi": {
     "extensions": [
       "./src/index.ts"
-    ],
-    "skills": [
-      "./skills"
     ],
     "image": "https://raw.githubusercontent.com/abix5/pi-beads/main/docs/assets/widget.png"
   },
